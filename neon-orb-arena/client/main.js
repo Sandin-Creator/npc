@@ -14,6 +14,12 @@
   const roomInput = $('roomInput');
   const btnCreate = $('btnCreate');
   const btnJoin = $('btnJoin');
+  const charCardTrump = $('charCardTrump');
+  const charCardPutin = $('charCardPutin');
+  const charCardMusk = $('charCardMusk');
+  const imgTrump = $('imgTrump');
+  const imgPutin = $('imgPutin');
+  const imgMusk = $('imgMusk');
 
   const lobbyRoomCode = $('lobbyRoomCode');
   const lobbyShare = $('lobbyShare');
@@ -112,6 +118,17 @@
       li.appendChild(right);
       scoreboard.appendChild(li);
     }
+  }
+
+  function updateAbilityHud(playersObj) {
+    const meId = window.Net?.state?.meId;
+    const p = playersObj?.[meId];
+    const el = $('abilityStatus');
+    if (!el) return;
+    if (!p) { el.textContent = ''; return; }
+    const cd = p.abilityCdMs || 0;
+    const ch = p.char || '—';
+    el.textContent = cd > 0 ? `${ch.toUpperCase()}: ${Math.ceil(cd/1000)}s` : `${(ch||'ABILITY').toUpperCase()}: READY`;
   }
 
   function openMenu(open) {
@@ -250,6 +267,7 @@
 
       // scoreboard
       renderScoreboard(snap.players);
+      updateAbilityHud(snap.players);
 
       // gameover overlay
       if (snap.phase === 'gameover') {
@@ -289,8 +307,32 @@
   const m = location.pathname.match(/^\/room\/([A-Za-z0-9]{3,8})/);
   if (m) roomInput.value = m[1].toUpperCase();
 
+  // Character selection handling
+  function setSelection(char) {
+    window._lastSelection = { char };
+    // highlight UI
+    [charCardTrump, charCardPutin, charCardMusk].forEach(b => b.classList.remove('selected'));
+    if (char === 'trump') charCardTrump.classList.add('selected');
+    if (char === 'putin') charCardPutin.classList.add('selected');
+    if (char === 'musk') charCardMusk.classList.add('selected');
+  }
+  charCardTrump.addEventListener('click', () => setSelection('trump'));
+  charCardPutin.addEventListener('click', () => setSelection('putin'));
+  charCardMusk.addEventListener('click', () => setSelection('musk'));
+
   // Also allow auto-join if name is already filled and url has code (optional)
   show('join');
+
+  // default selection
+  setSelection('trump');
+
+  // Ask server for the representative images per-character and set them on the cards
+  fetch('/img-assign').then(r => r.json()).then(map => {
+    if (!map) return;
+    if (map.trump && imgTrump) imgTrump.src = `/assets/img/${map.trump}`;
+    if (map.putin && imgPutin) imgPutin.src = `/assets/img/${map.putin}`;
+    if (map.musk && imgMusk) imgMusk.src = `/assets/img/${map.musk}`;
+  }).catch(() => {});
 
   // Start render loop
   setTimeout(() => window.Render?.renderFrame?.(), 0);

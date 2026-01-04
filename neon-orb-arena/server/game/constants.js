@@ -16,4 +16,9 @@ module.exports = {
   ZAP_RADIUS: 70,             // px (from attacker center)
   ZAP_STEAL: 2,               // points
   ZAP_COOLDOWN_MS: 1000,
+  // New character ability constants
+  ABILITY_COOLDOWN_MS: 15_000,
+  TRUMP_STEAL: 5,
+  PUTIN_REMOVE: 10,
+  MUSK_STUN_MS: 5_000,
 };

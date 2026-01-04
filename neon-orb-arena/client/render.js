@@ -26,6 +26,11 @@
     label.textContent = name || 'Player';
     el.appendChild(label);
 
+    const badge = document.createElement('div');
+    badge.className = 'ability-badge';
+    badge.textContent = '';
+    el.appendChild(badge);
+
     arena().appendChild(el);
     dom.players.set(id, el);
     return el;
@@ -112,6 +117,27 @@
       const el = ensurePlayer(id, pb.name);
       const label = el.firstChild;
       if (label && label.textContent !== pb.name) label.textContent = pb.name;
+      // Set avatar image if available
+      if (pb.avatar) {
+        el.style.background = '';
+        el.style.backgroundImage = `url(/assets/img/${pb.avatar})`;
+      } else if (window.AvatarImages && window.AvatarImages.length) {
+        // deterministically pick image from id
+        const idx = Math.abs(Array.from(id).reduce((s, ch) => s + ch.charCodeAt(0), 0)) % window.AvatarImages.length;
+        el.style.background = '';
+        el.style.backgroundImage = `url(/assets/img/${window.AvatarImages[idx]})`;
+      }
+
+      // stunned visual
+      if (pb.stunnedMs && pb.stunnedMs > 0) el.classList.add('stunned'); else el.classList.remove('stunned');
+
+      // ability cooldown badge
+      const badge = el.querySelector('.ability-badge');
+      if (badge) {
+        const cd = pb.abilityCdMs || 0;
+        badge.textContent = cd > 0 ? `${Math.ceil(cd/1000)}` : '';
+      }
+
       place(el, x, y, 32, 32);
     }
 

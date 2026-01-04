@@ -65,7 +65,7 @@ function createRoom(rooms) {
   return room;
 }
 
-function addPlayer(room, socketId, name) {
+function addPlayer(room, socketId, name, char = null, avatar = null) {
   const MAX_PLAYERS = 4;
   if (room.players.size >= MAX_PLAYERS) {
     return { ok: false, reason: 'Room is full (max 4 players).' };
@@ -90,9 +90,12 @@ function addPlayer(room, socketId, name) {
     score: 0,
 
     input: { up: false, down: false, left: false, right: false },
-    // zapRequested is an edge-triggered flag set by client message
-    zapRequested: false,
-    zapCdMs: 0,
+    // abilityRequested is an edge-triggered flag set by client message
+    abilityRequested: false,
+    abilityCdMs: 0,
+    char: char || null,
+    avatar: avatar || null,
+    stunnedMs: 0,
   };
 
   room.players.set(socketId, player);

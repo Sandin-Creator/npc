@@ -34,7 +34,8 @@ function tickRoom(room) {
 
   // Update cooldowns
   for (const p of room.players.values()) {
-    p.zapCdMs = Math.max(0, p.zapCdMs - dtMs);
+    p.abilityCdMs = Math.max(0, (p.abilityCdMs || 0) - dtMs);
+    p.stunnedMs = Math.max(0, (p.stunnedMs || 0) - dtMs);
   }
 
   if (room.paused) {
@@ -56,8 +57,11 @@ function tickRoom(room) {
       dx *= inv; dy *= inv;
     }
 
-    p.x += dx * C.PLAYER_SPEED * dt;
-    p.y += dy * C.PLAYER_SPEED * dt;
+    // If stunned, don't move
+    if ((p.stunnedMs || 0) <= 0) {
+      p.x += dx * C.PLAYER_SPEED * dt;
+      p.y += dy * C.PLAYER_SPEED * dt;
+    }
 
     const r = C.PLAYER_RADIUS;
     p.x = clamp(p.x, r, C.ARENA_W - r);
@@ -85,40 +89,66 @@ function tickRoom(room) {
     }
   }
 
-  // Zap resolution: process requested zaps once per tick
-  for (const attacker of room.players.values()) {
-    if (!attacker.zapRequested) continue;
-    attacker.zapRequested = false;
+  // Ability resolution: process requested abilities once per tick
+  for (const actor of room.players.values()) {
+    if (!actor.abilityRequested) continue;
+    actor.abilityRequested = false;
 
-    if (attacker.zapCdMs > 0) continue; // still cooling down
-    attacker.zapCdMs = C.ZAP_COOLDOWN_MS;
+    if ((actor.abilityCdMs || 0) > 0) continue; // cooling down
+    actor.abilityCdMs = C.ABILITY_COOLDOWN_MS;
 
-    // Find closest valid target in radius
+    const char = actor.char || 'default';
+
+    // Helper: find closest target within ZAP_RADIUS
     let best = null;
     let bestD2 = Infinity;
     for (const target of room.players.values()) {
-      if (target.id === attacker.id) continue;
-      const d2 = dist2(attacker.x, attacker.y, target.x, target.y);
+      if (target.id === actor.id) continue;
+      const d2 = dist2(actor.x, actor.y, target.x, target.y);
       if (d2 <= (C.ZAP_RADIUS * C.ZAP_RADIUS) && d2 < bestD2) {
         best = target;
         bestD2 = d2;
       }
     }
 
-    room.events.push({ kind: 'zap', attackerId: attacker.id, hit: !!best });
-
-    if (best) {
-      const steal = Math.min(C.ZAP_STEAL, best.score);
-      if (steal > 0) {
-        best.score -= steal;
-        attacker.score += steal;
+    if (char === 'trump') {
+      room.events.push({ kind: 'ability', type: 'trump', attackerId: actor.id, hit: !!best });
+      if (best) {
+        const steal = Math.min(C.TRUMP_STEAL, best.score);
+        if (steal > 0) {
+          best.score -= steal;
+          actor.score += steal;
+        }
+        room.events.push({ kind: 'ability_trump', attackerId: actor.id, targetId: best.id, stolen: steal });
       }
-      room.events.push({
-        kind: 'zap_hit',
-        attackerId: attacker.id,
-        targetId: best.id,
-        stolen: steal,
-      });
+    } else if (char === 'putin') {
+      room.events.push({ kind: 'ability', type: 'putin', attackerId: actor.id });
+      const removed = [];
+      for (const t of room.players.values()) {
+        const sub = Math.min(C.PUTIN_REMOVE, t.score);
+        if (sub > 0) {
+          t.score -= sub;
+          removed.push({ id: t.id, removed: sub });
+        }
+      }
+      room.events.push({ kind: 'ability_putin', attackerId: actor.id, removed });
+    } else if (char === 'musk') {
+      room.events.push({ kind: 'ability', type: 'musk', attackerId: actor.id, hit: !!best });
+      if (best) {
+        best.stunnedMs = Math.max(best.stunnedMs || 0, C.MUSK_STUN_MS);
+        room.events.push({ kind: 'ability_musk', attackerId: actor.id, targetId: best.id, stunMs: C.MUSK_STUN_MS });
+      }
+    } else {
+      // default: fallback to small zap steal behavior
+      room.events.push({ kind: 'ability', type: 'zap', attackerId: actor.id, hit: !!best });
+      if (best) {
+        const steal = Math.min(C.ZAP_STEAL, best.score);
+        if (steal > 0) {
+          best.score -= steal;
+          actor.score += steal;
+        }
+        room.events.push({ kind: 'ability_zap', attackerId: actor.id, targetId: best.id, stolen: steal });
+      }
     }
   }
 

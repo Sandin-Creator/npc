@@ -16,6 +16,56 @@ const io = new Server(server, {
   cors: { origin: '*' }
 });
 
+// Preload avatar images and split them by character assignment (round-robin)
+const fs = require('fs');
+const imgDir = path.join(__dirname, '..', 'client', 'assets', 'img');
+let AvatarFiles = [];
+try {
+  AvatarFiles = fs.readdirSync(imgDir).filter(f => /\.(png|jpe?g|webp|gif)$/i.test(f));
+} catch (e) {
+  AvatarFiles = [];
+}
+const AvatarByChar = { trump: [], putin: [], musk: [] };
+// Prefer files that contain character name in filename; otherwise distribute round-robin
+for (let i = 0; i < AvatarFiles.length; i++) {
+  const f = AvatarFiles[i];
+  const lower = f.toLowerCase();
+  if (lower.includes('putin')) {
+    AvatarByChar.putin.push(f);
+    continue;
+  }
+  if (lower.includes('trump')) {
+    AvatarByChar.trump.push(f);
+    continue;
+  }
+  if (lower.includes('musk') || lower.includes('elon') || lower.includes('muskie')) {
+    AvatarByChar.musk.push(f);
+    continue;
+  }
+  // fallback: round-robin distribution
+  const key = ['trump', 'putin', 'musk'][i % 3];
+  AvatarByChar[key].push(f);
+}
+
+function chooseAvatarFor(char, seed) {
+  const list = AvatarByChar[char] || [];
+  if (list.length === 0) return null;
+  // deterministic pick based on seed string
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return list[h % list.length];
+}
+
+// Endpoint: return one representative image per character (for join UI)
+app.get('/img-assign', (req, res) => {
+  const pickFirst = (arr) => (arr && arr.length) ? arr[0] : null;
+  res.json({
+    trump: pickFirst(AvatarByChar.trump),
+    putin: pickFirst(AvatarByChar.putin),
+    musk: pickFirst(AvatarByChar.musk),
+  });
+});
+
 const rooms = new Map();               // code -> room
 const socketToRoom = new Map();        // socketId -> roomCode
 
@@ -26,6 +76,16 @@ app.use(express.static(clientDir));
 // Support /room/ABCD deep link
 app.get('/room/:code', (req, res) => {
   res.sendFile(path.join(clientDir, 'index.html'));
+});
+
+// Return list of avatar images from client assets folder
+app.get('/img-list', (req, res) => {
+  const imgDirLocal = path.join(clientDir, 'assets', 'img');
+  fs.readdir(imgDirLocal, (err, files) => {
+    if (err) return res.json([]);
+    const imgs = files.filter(f => /\.(png|jpe?g|webp|gif)$/i.test(f));
+    res.json(imgs);
+  });
 });
 
 function emitRoomState(room) {
@@ -53,7 +113,7 @@ function cleanupRoomIfEmpty(room) {
 }
 
 io.on('connection', (socket) => {
-  socket.on('room:create', ({ name, duration }, cb) => {
+  socket.on('room:create', ({ name, duration, char, avatar }, cb) => {
     try {
       const room = createRoom(rooms);
 
@@ -62,7 +122,10 @@ io.on('connection', (socket) => {
       room.initialDurationMins = mins;
       room.timeLeftMs = mins * 60 * 1000;
 
-      const res = addPlayer(room, socket.id, String(name || ''));
+      // compute avatar server-side based on chosen character
+      const chosenChar = String(char || '').toLowerCase() || null;
+      const avatarFile = chosenChar ? chooseAvatarFor(chosenChar, socket.id || String(name || '')) : null;
+      const res = addPlayer(room, socket.id, String(name || ''), chosenChar, avatarFile);
       if (!res.ok) return cb?.({ ok: false, error: res.reason });
 
       socket.join(room.code);
@@ -75,14 +138,16 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('room:join', ({ roomCode, name }, cb) => {
+  socket.on('room:join', ({ roomCode, name, char, avatar }, cb) => {
     try {
       const code = String(roomCode || '').toUpperCase().trim();
       const room = ensureRoom(code);
       if (!room) return cb?.({ ok: false, error: 'Room not found.' });
       if (room.phase !== 'lobby') return cb?.({ ok: false, error: 'Game already started.' });
 
-      const res = addPlayer(room, socket.id, String(name || ''));
+      const chosenChar = String(char || '').toLowerCase() || null;
+      const avatarFile = chosenChar ? chooseAvatarFor(chosenChar, socket.id || String(name || '')) : null;
+      const res = addPlayer(room, socket.id, String(name || ''), chosenChar, avatarFile);
       if (!res.ok) return cb?.({ ok: false, error: res.reason });
 
       socket.join(room.code);
@@ -131,9 +196,13 @@ io.on('connection', (socket) => {
     p.input.left = left;
     p.input.right = right;
 
-    // zap is edge-triggered: treat truthy as "request zap once"
+    // ability is edge-triggered: treat truthy as "request ability once"
+    if (payload?.ability) {
+      p.abilityRequested = true;
+    }
+    // backwards-compat: legacy zap payload maps to ability request
     if (payload?.zap) {
-      p.zapRequested = true;
+      p.abilityRequested = true;
     }
   });
 

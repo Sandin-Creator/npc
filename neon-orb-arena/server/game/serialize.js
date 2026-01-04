@@ -8,7 +8,10 @@ function gameSnapshot(room) {
       y: p.y,
       score: p.score,
       name: p.name,
-      zapCdMs: p.zapCdMs,
+      abilityCdMs: p.abilityCdMs || 0,
+      char: p.char || null,
+      avatar: p.avatar || null,
+      stunnedMs: p.stunnedMs || 0,
     };
   }
 

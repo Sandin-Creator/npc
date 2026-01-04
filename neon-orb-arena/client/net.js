@@ -16,7 +16,7 @@
 
     // latest snapshot fields for UI
     timeLeftMs: 120000,
-    players: {}, // id -> {x,y,score,name,zapCdMs}
+    players: {}, // id -> {x,y,score,name,abilityCdMs,char,avatar}
     orbs: [],
     events: [],
   };
@@ -80,14 +80,18 @@
   function createRoom(name, duration) {
     const socket = connect();
     return new Promise((resolve) => {
-      socket.emit('room:create', { name, duration }, (res) => resolve(res));
+      // allow caller to pass char/avatar by attaching to duration as an object?
+      // To keep API small, accept duration as number and optional extra args via window._lastSelection
+      const sel = window._lastSelection || {};
+      socket.emit('room:create', { name, duration, char: sel.char || null, avatar: sel.avatar || null }, (res) => resolve(res));
     });
   }
 
   function joinRoom(roomCode, name) {
     const socket = connect();
     return new Promise((resolve) => {
-      socket.emit('room:join', { roomCode, name }, (res) => resolve(res));
+      const sel = window._lastSelection || {};
+      socket.emit('room:join', { roomCode, name, char: sel.char || null, avatar: sel.avatar || null }, (res) => resolve(res));
     });
   }
 
@@ -98,10 +102,10 @@
     });
   }
 
-  function sendInput(input, zapOnce) {
+  function sendInput(input, abilityOnce) {
     if (!state.socket) return;
     const payload = { ...input };
-    if (zapOnce) payload.zap = 1;
+    if (abilityOnce) payload.ability = 1;
     state.socket.emit('input', payload);
   }
 

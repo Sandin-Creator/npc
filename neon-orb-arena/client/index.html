@@ -36,6 +36,29 @@
           </select>
         </label>
 
+        <label>
+          Choose your character
+          <div id="charCards" class="char-cards" style="margin-top:12px;">
+            <div class="char-card" id="charCardTrump" data-char="trump">
+              <div class="char-name">Trump</div>
+              <div class="char-img-wrap"><img id="imgTrump" class="char-img" alt="Trump"></div>
+              <div class="char-desc small muted"><strong>Trump:</strong> Steals 5 coins from the closest player within range. Cooldown: 15s.</div>
+            </div>
+
+            <div class="char-card" id="charCardPutin" data-char="putin">
+              <div class="char-name">Putin</div>
+              <div class="char-img-wrap"><img id="imgPutin" class="char-img" alt="Putin"></div>
+              <div class="char-desc small muted"><strong>Putin:</strong> Removes 10 coins from every player (cannot go below 0). Cooldown: 15s.</div>
+            </div>
+
+            <div class="char-card" id="charCardMusk" data-char="musk">
+              <div class="char-name">Musk</div>
+              <div class="char-img-wrap"><img id="imgMusk" class="char-img" alt="Musk"></div>
+              <div class="char-desc small muted"><strong>Musk:</strong> Electrocutes (stuns) the closest player in place for 5s. Cooldown: 15s.</div>
+            </div>
+          </div>
+        </label>
+
         <div class="row">
           <button id="btnCreate">Create room</button>
           <button id="btnJoin" class="secondary">Join room</button>
@@ -101,6 +124,8 @@
           <h3>Scoreboard</h3>
           <ul id="scoreboard" class="list"></ul>
 
+          <div style="margin:8px 0;"><span id="abilityStatus" class="pill"></span></div>
+
           <h3>Feed</h3>
           <div id="feed" class="feed"></div>
           <div class="chat-input-row">
@@ -109,7 +134,7 @@
 
           <div class="controls">
             <div class="muted small"><b>Move:</b> Arrows</div>
-            <div class="muted small"><b>Zap:</b> Space</div>
+            <div class="muted small"><b>Ability:</b> Space</div>
             <div class="muted small"><b>Menu:</b> Esc</div>
           </div>
         </aside>
