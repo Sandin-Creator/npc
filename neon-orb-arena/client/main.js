@@ -41,7 +41,7 @@
 
   const menuOverlay = $('menuOverlay');
   const btnMenu = $('btnMenu');
-  // btnPause removed
+  const btnPause = $('btnPause');
   const btnResume = $('btnResume');
   const btnQuit = $('btnQuit');
   // btnCloseMenu removed
@@ -193,7 +193,7 @@
   btnMenu.addEventListener('click', () => toggleMenu());
   // btnCloseMenu removed so no listener needed
 
-  // btnPause removed (handled by toggleMenu or Escape)
+  btnPause.addEventListener('click', async () => { await window.Net.pause(); openMenu(false); });
   btnResume.addEventListener('click', async () => { await window.Net.resume(); openMenu(false); });
   btnQuit.addEventListener('click', async () => { await window.Net.quit(); openMenu(false); leaveToJoin(); });
 
