@@ -19,6 +19,7 @@ function gameSnapshot(room) {
     tServer: Date.now(),
     paused: room.paused,
     pausedBy: room.pausedBy,
+    resumingUntil: room.resumingUntil || 0,
     timeLeftMs: room.timeLeftMs,
     phase: room.phase,
     hostId: room.hostId,

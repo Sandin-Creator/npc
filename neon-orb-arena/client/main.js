@@ -41,10 +41,10 @@
 
   const menuOverlay = $('menuOverlay');
   const btnMenu = $('btnMenu');
-  const btnPause = $('btnPause');
+  // btnPause removed
   const btnResume = $('btnResume');
   const btnQuit = $('btnQuit');
-  const btnCloseMenu = $('btnCloseMenu');
+  // btnCloseMenu removed
 
   const gameOverOverlay = $('gameOverOverlay');
   const gameOverTitle = $('gameOverTitle');
@@ -128,7 +128,7 @@
     if (!p) { el.textContent = ''; return; }
     const cd = p.abilityCdMs || 0;
     const ch = p.char || '—';
-    el.textContent = cd > 0 ? `${ch.toUpperCase()}: ${Math.ceil(cd/1000)}s` : `${(ch||'ABILITY').toUpperCase()}: READY`;
+    el.textContent = cd > 0 ? `${ch.toUpperCase()}: ${Math.ceil(cd / 1000)}s` : `${(ch || 'ABILITY').toUpperCase()}: READY`;
   }
 
   function openMenu(open) {
@@ -142,6 +142,9 @@
     // If opening menu while playing, pause immediately
     if (isHidden && window.Net?.state?.phase === 'playing' && !window.Net.state.paused) {
       window.Net.pause();
+    } else if (!isHidden && window.Net?.state?.phase === 'playing' && window.Net.state.paused) {
+      // If closing menu while playing and paused, resume (triggers countdown)
+      window.Net.resume();
     }
   }
 
@@ -188,9 +191,9 @@
   });
 
   btnMenu.addEventListener('click', () => toggleMenu());
-  btnCloseMenu.addEventListener('click', () => openMenu(false));
+  // btnCloseMenu removed so no listener needed
 
-  btnPause.addEventListener('click', async () => { await window.Net.pause(); openMenu(false); });
+  // btnPause removed (handled by toggleMenu or Escape)
   btnResume.addEventListener('click', async () => { await window.Net.resume(); openMenu(false); });
   btnQuit.addEventListener('click', async () => { await window.Net.quit(); openMenu(false); leaveToJoin(); });
 
@@ -244,12 +247,48 @@
       const wasPlaying = lastPhase === 'playing';
 
       // Transition toast + countdown beep when entering playing
+      // Transition toast + countdown beep when entering playing
       if (isPlaying && !wasPlaying) {
         // Game Started
-        triggerCountdown(); // 3s countdown on start
-      } else if (isPlaying && lastPaused && !isPaused) {
-        // Game Resumed
-        triggerCountdown(); // 3s countdown on resume
+        // Local countdown removed, rely on server resume or start toast
+      }
+
+      // Resume Countdown handler
+      const now = Date.now() + (window.Net.timeOffset || 0); // simplistic sync
+      // Actually snap.resumingUntil is server time. We should just compare raw delta carefully or assume loose sync.
+      // Better: check if snap.resumingUntil exists and is in future.
+      const resumingUntil = snap.resumingUntil || 0;
+      // We need to approximate current server time. 
+      // snap.tServer is the time the snapshot was made. 
+      // We can use that + a small delta for latency, or just use snap.tServer as reference?
+      // Actually, standard is: seconds left = (resumingUntil - tServer) / 1000
+
+      if (resumingUntil > snap.tServer) {
+        // We are in resume countdown
+        const msLeft = resumingUntil - snap.tServer;
+        const sec = Math.ceil(msLeft / 1000);
+
+        countdownEl.classList.remove('hidden');
+        if (sec !== window._lastSec) {
+          window._lastSec = sec;
+          countdownEl.textContent = sec;
+          window.AudioFX?.beep3?.();
+        }
+      } else {
+        // Not resuming or resume finished
+        if (!countdownEl.classList.contains('hidden')) {
+          // Just finished?
+          if (window._lastSec > 0) {
+            window._lastSec = 0;
+            countdownEl.textContent = 'GO!';
+            window.AudioFX?.beep3?.();
+            setTimeout(() => countdownEl.classList.add('hidden'), 600);
+          } else {
+            // cleanup
+            countdownEl.classList.add('hidden');
+          }
+        }
+        window._lastSec = 0;
       }
 
       // Update local history
@@ -283,7 +322,8 @@
           gameOverText.textContent = 'No winner info.';
         } else if (winArr.length === 1) {
           gameOverTitle.textContent = `Winner: ${winArr[0].name}`;
-          gameOverText.textContent = `Score: ${winArr[0].score}`;
+          const reason = e?.reason ? ` (${e.reason})` : '';
+          gameOverText.textContent = `Score: ${winArr[0].score}${reason}`;
         } else {
           gameOverTitle.textContent = 'Tie!';
           gameOverText.textContent = winArr.map(w => `${w.name} (${w.score})`).join(', ');
@@ -292,12 +332,7 @@
         gameOverOverlay.classList.add('hidden');
       }
 
-      // start toast
-      if (snap.timeLeftMs > 118000 && snap.timeLeftMs <= 120000) {
-        // first couple seconds of match
-        startToast.classList.remove('hidden');
-        setTimeout(() => startToast.classList.add('hidden'), 900);
-      }
+      // start toast removed in favor of countdown
     },
     pushFeed,
     toggleMenu,
@@ -332,7 +367,7 @@
     if (map.trump && imgTrump) imgTrump.src = `/assets/img/${map.trump}`;
     if (map.putin && imgPutin) imgPutin.src = `/assets/img/${map.putin}`;
     if (map.musk && imgMusk) imgMusk.src = `/assets/img/${map.musk}`;
-  }).catch(() => {});
+  }).catch(() => { });
 
   // Start render loop
   setTimeout(() => window.Render?.renderFrame?.(), 0);
@@ -344,24 +379,5 @@
     // removed automatic start toast from here to avoid duplicate if we rely on countdown
   };
 
-  function triggerCountdown() {
-    countdownEl.classList.remove('hidden');
-    let count = 3;
-    countdownEl.textContent = count;
-    window.AudioFX?.beep3?.();
-
-    const interval = setInterval(() => {
-      count--;
-      if (count > 0) {
-        countdownEl.textContent = count;
-        window.AudioFX?.beep3?.();
-      } else if (count === 0) {
-        countdownEl.textContent = 'GO!';
-        window.AudioFX?.beep3?.();
-      } else {
-        clearInterval(interval);
-        countdownEl.classList.add('hidden');
-      }
-    }, 1000);
-  }
+  // triggerCountdown removed in favor of server state handling
 })();

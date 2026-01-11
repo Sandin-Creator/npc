@@ -51,6 +51,9 @@
     const s = window.Net?.state;
     if (!s?.socket) return;
     if (s.phase !== 'playing') return;
+    // Block input during resume countdown (check if resumingUntil is future)
+    if (s.resumingUntil && s.resumingUntil > s.tServer) return;
+
     window.Net.sendInput(input, false);
   }, 1000 / 30);
 

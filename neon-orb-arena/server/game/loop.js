@@ -27,6 +27,15 @@ function tickRoom(room) {
     return;
   }
 
+  // Handle resume countdown: if actively resuming, do NOT step physics or time, just wait.
+  // This effectively freezes the "Game Time" and "Abilities".
+  if (room.resumingUntil && room.resumingUntil > now) {
+    return;
+  } else if (room.resumingUntil) {
+    // expired
+    room.resumingUntil = 0;
+  }
+
   // Handle timer & paused
   if (!room.paused) {
     room.timeLeftMs = Math.max(0, room.timeLeftMs - dtMs);
@@ -39,9 +48,11 @@ function tickRoom(room) {
   }
 
   if (room.paused) {
-    // Freeze gameplay
+    // Freeze gameplay (movement/physics)
     return;
   }
+
+  // Movement
 
   // Movement
   for (const p of room.players.values()) {

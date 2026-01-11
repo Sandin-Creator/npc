@@ -170,6 +170,8 @@ io.on('connection', (socket) => {
 
     room.phase = 'playing';
     room.paused = false;
+    // Add 3-second countdown on start (reusing resume logic)
+    room.resumingUntil = Date.now() + 3000;
     room.timeLeftMs = room.initialDurationMins * 60 * 1000;
     room.lastTickAt = Date.now();
 
@@ -214,6 +216,7 @@ io.on('connection', (socket) => {
     room.paused = true;
     const name = room.players.get(socket.id)?.name || 'Someone';
     room.pausedBy = name;
+    room.pausedById = socket.id;
     announce(room, `${name} paused the game`);
     cb?.({ ok: true });
   });
@@ -223,9 +226,21 @@ io.on('connection', (socket) => {
     if (!room || room.phase !== 'playing') return cb?.({ ok: false });
     if (!room.paused) return cb?.({ ok: true });
 
-    room.paused = false;
+    // Start strict 3-second countdown on server.
+    // Physics loop will see valid 'resumingUntil' and block updates.
+    // Client UI will see this timestamp and render countdown.
+
+    // Restrict resume to the player who paused
+    if (room.pausedById && room.pausedById !== socket.id) {
+      return cb?.({ ok: false, error: 'Only the player who paused can resume.' });
+    }
+
+    room.resumingUntil = Date.now() + 3000;
+    room.paused = false; // "Unpaused" technically, but blocked by resumingUntil
     room.lastTickAt = Date.now();
     room.pausedBy = null;
+    room.pausedById = null;
+
     const name = room.players.get(socket.id)?.name || 'Someone';
     announce(room, `${name} resumed the game`);
     cb?.({ ok: true });
@@ -247,7 +262,9 @@ io.on('connection', (socket) => {
     if (room.phase === 'playing' && room.players.size <= 1) {
       room.phase = 'gameover';
       const remaining = Array.from(room.players.values()).map(p => ({ id: p.id, name: p.name, score: p.score }));
-      room.events.push({ kind: 'gameover', winners: remaining });
+      room.events.push({ kind: 'gameover', winners: remaining, reason: 'Opponent quit.' });
+      // CRITICAL: Broadcast final state immediately because tick loop might not run if phase changed
+      io.to(room.code).emit('game:state', gameSnapshot(room));
     }
 
     cleanupRoomIfEmpty(room);
@@ -291,7 +308,9 @@ io.on('connection', (socket) => {
     if (room.phase === 'playing' && room.players.size <= 1) {
       room.phase = 'gameover';
       const remaining = Array.from(room.players.values()).map(p => ({ id: p.id, name: p.name, score: p.score }));
-      room.events.push({ kind: 'gameover', winners: remaining });
+      room.events.push({ kind: 'gameover', winners: remaining, reason: 'Opponent disconnected.' });
+      // CRITICAL: Broadcast final state immediately
+      io.to(room.code).emit('game:state', gameSnapshot(room));
     }
 
     cleanupRoomIfEmpty(room);

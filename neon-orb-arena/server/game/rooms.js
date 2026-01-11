@@ -42,6 +42,7 @@ function createRoom(rooms) {
 
     paused: false,
     pausedBy: null,
+    pausedById: null,
     timeLeftMs: C.ROUND_MS,
 
     lastTickAt: Date.now(),
