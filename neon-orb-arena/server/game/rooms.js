@@ -57,7 +57,7 @@ function createRoom(rooms) {
 
   // Spawn initial orbs
   for (let i = 0; i < C.ORB_COUNT; i++) {
-    const { x, y } = randomPos(rng, 40);
+    const { x, y } = randomPos(rng, 60);
     const id = String(room.nextOrbId++);
     // Initial orbs are normal
     room.orbs.set(id, { id, x, y, type: C.ORB_TYPES.NORMAL });

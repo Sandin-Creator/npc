@@ -11,7 +11,6 @@ function gameSnapshot(room) {
       abilityCdMs: p.abilityCdMs || 0,
       char: p.char || null,
       avatar: p.avatar || null,
-      avatar: p.avatar || null,
       stunnedMs: p.stunnedMs || 0,
       speedBuffUntil: p.speedBuffUntil || 0,
       scoreBuffUntil: p.scoreBuffUntil || 0,
