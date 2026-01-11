@@ -70,8 +70,14 @@ function tickRoom(room) {
 
     // If stunned, don't move
     if ((p.stunnedMs || 0) <= 0) {
-      p.x += dx * C.PLAYER_SPEED * dt;
-      p.y += dy * C.PLAYER_SPEED * dt;
+      // Speed Buff
+      let speed = C.PLAYER_SPEED;
+      if ((p.speedBuffUntil || 0) > Date.now()) {
+        speed *= C.SPEED_MULTIPLIER;
+      }
+
+      p.x += dx * speed * dt;
+      p.y += dy * speed * dt;
     }
 
     const r = C.PLAYER_RADIUS;
@@ -88,14 +94,44 @@ function tickRoom(room) {
     for (const orb of room.orbs.values()) {
       if (dist2(p.x, p.y, orb.x, orb.y) <= pickupDist2) {
         // pickup
-        p.score += 1;
+        const now = Date.now();
+        let points = 1;
+
+        // Apply Buffs from Orb
+        if (orb.type === C.ORB_TYPES.SPEED) {
+          p.speedBuffUntil = now + C.BUFF_DURATION_MS;
+        } else if (orb.type === C.ORB_TYPES.SCORE) {
+          p.scoreBuffUntil = now + C.BUFF_DURATION_MS;
+        }
+
+        // Apply Score Multiplier
+        if ((p.scoreBuffUntil || 0) > now) {
+          points *= C.SCORE_MULTIPLIER;
+        }
+
+        p.score += points;
         room.events.push({ kind: 'pickup', playerId: p.id, orbId: orb.id });
 
         // respawn orb elsewhere
-        const margin = 40;
-        const x = margin + room.rng() * (C.ARENA_W - margin * 2);
-        const y = margin + room.rng() * (C.ARENA_H - margin * 2);
+        const margin = 60;
+        let x = margin + room.rng() * (C.ARENA_W - margin * 2);
+        let y = margin + room.rng() * (C.ARENA_H - margin * 2);
+
+        // Safety check for NaN
+        if (!isFinite(x) || !isFinite(y)) {
+          x = margin + 50;
+          y = margin + 50;
+        }
+
+        // Super Spawn Chance
+        let type = C.ORB_TYPES.NORMAL;
+        if (room.rng() < C.SUPER_SPAWN_CHANCE) {
+          // 50/50 split for Speed vs Score
+          type = (room.rng() < 0.5) ? C.ORB_TYPES.SPEED : C.ORB_TYPES.SCORE;
+        }
+
         orb.x = x; orb.y = y;
+        orb.type = type;
       }
     }
   }
@@ -183,3 +219,4 @@ function tickRoom(room) {
 }
 
 module.exports = { tickRoom };
+

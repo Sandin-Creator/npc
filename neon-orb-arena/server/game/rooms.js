@@ -59,7 +59,8 @@ function createRoom(rooms) {
   for (let i = 0; i < C.ORB_COUNT; i++) {
     const { x, y } = randomPos(rng, 40);
     const id = String(room.nextOrbId++);
-    room.orbs.set(id, { id, x, y });
+    // Initial orbs are normal
+    room.orbs.set(id, { id, x, y, type: C.ORB_TYPES.NORMAL });
   }
 
   rooms.set(code, room);
@@ -96,7 +97,11 @@ function addPlayer(room, socketId, name, char = null, avatar = null) {
     abilityCdMs: 0,
     char: char || null,
     avatar: avatar || null,
+    char: char || null,
+    avatar: avatar || null,
     stunnedMs: 0,
+    speedBuffUntil: 0,
+    scoreBuffUntil: 0,
   };
 
   room.players.set(socketId, player);

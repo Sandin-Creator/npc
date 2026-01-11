@@ -135,7 +135,45 @@
       const badge = el.querySelector('.ability-badge');
       if (badge) {
         const cd = pb.abilityCdMs || 0;
-        badge.textContent = cd > 0 ? `${Math.ceil(cd/1000)}` : '';
+        badge.textContent = cd > 0 ? `${Math.ceil(cd / 1000)}` : '';
+      }
+
+      // Buff Visuals & Timer
+      const speedUntil = pb.speedBuffUntil || 0;
+      const scoreUntil = pb.scoreBuffUntil || 0;
+      const serverTime = B.tServer; // approx
+
+      el.classList.remove('buff-speed', 'buff-score');
+      let activeBuff = null;
+      let remaining = 0;
+
+      if (speedUntil > serverTime) {
+        el.classList.add('buff-speed');
+        activeBuff = 'red';
+        remaining = speedUntil - serverTime;
+      } else if (scoreUntil > serverTime) {
+        el.classList.add('buff-score');
+        activeBuff = 'blue';
+        remaining = scoreUntil - serverTime;
+      }
+
+      // Buff Timer Bar
+      let timer = el.querySelector('.buff-timer');
+      if (activeBuff) {
+        if (!timer) {
+          timer = document.createElement('div');
+          timer.className = 'buff-timer';
+          const bar = document.createElement('div');
+          bar.className = 'buff-timer-bar';
+          timer.appendChild(bar);
+          el.appendChild(timer);
+        }
+        const bar = timer.firstChild;
+        bar.className = `buff-timer-bar ${activeBuff}`;
+        const pct = Math.max(0, Math.min(100, (remaining / 10000) * 100)); // 10s duration hardcoded
+        bar.style.transform = `scaleX(${pct / 100})`;
+      } else if (timer) {
+        timer.remove();
       }
 
       place(el, x, y, 32, 32);
@@ -156,6 +194,12 @@
       }
 
       const el = ensureOrb(id);
+
+      // Update class based on type
+      el.className = 'orb'; // reset
+      if (ob.type === 1) el.classList.add('super-red');
+      else if (ob.type === 2) el.classList.add('super-blue');
+
       place(el, x, y, 16, 16);
     }
 
