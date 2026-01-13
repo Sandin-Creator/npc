@@ -369,9 +369,31 @@ button.selected {
   --glow-color: #ff00ff;
 }
 
+/* Explicit Selected Overrides to ensure glow color applies */
+#charCardTrump.selected {
+  box-shadow: 0 0 30px #ffaa00 !important;
+  border-color: #ffaa00 !important;
+}
+
+#charCardPutin.selected {
+  box-shadow: 0 0 30px #ff2d55 !important;
+  border-color: #ff2d55 !important;
+}
+
+#charCardMusk.selected {
+  box-shadow: 0 0 30px #00e5ff !important;
+  border-color: #00e5ff !important;
+}
+
+#charCardKim.selected {
+  box-shadow: 0 0 30px #ff00ff !important;
+  border-color: #ff00ff !important;
+}
+
 /* Selected States & Themes */
 .char-card.selected {
   background: rgba(255, 255, 255, 0.1);
+  /* Fallback if ID vars fail */
   box-shadow: 0 0 30px var(--glow-color, rgba(255, 255, 255, 0.2));
   border-color: var(--glow-color, #fff);
   transform: translateY(-4px) scale(1.02);
