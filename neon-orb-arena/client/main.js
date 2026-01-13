@@ -29,11 +29,13 @@
   function setSelection(char) {
     window._lastSelection = { char };
     // highlight UI
-    [charCardTrump, charCardPutin, charCardMusk, charCardKim].forEach(b => b.classList.remove('selected'));
-    if (char === 'trump') charCardTrump.classList.add('selected');
-    if (char === 'putin') charCardPutin.classList.add('selected');
-    if (char === 'musk') charCardMusk.classList.add('selected');
-    if (char === 'kim') charCardKim.classList.add('selected');
+    [charCardTrump, charCardPutin, charCardMusk, charCardKim].forEach(b => {
+      if (b) b.classList.remove('selected');
+    });
+    if (char === 'trump' && charCardTrump) charCardTrump.classList.add('selected');
+    if (char === 'putin' && charCardPutin) charCardPutin.classList.add('selected');
+    if (char === 'musk' && charCardMusk) charCardMusk.classList.add('selected');
+    if (char === 'kim' && charCardKim) charCardKim.classList.add('selected');
   }
   if (charCardTrump) charCardTrump.addEventListener('click', () => setSelection('trump'));
   if (charCardPutin) charCardPutin.addEventListener('click', () => setSelection('putin'));

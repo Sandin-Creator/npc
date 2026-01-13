@@ -588,24 +588,24 @@ button.selected {
 @keyframes pulse-red {
   from {
     box-shadow: 0 0 20px #ff2d55;
-    transform: scale(1);
+    scale: 1;
   }
 
   to {
     box-shadow: 0 0 35px #ff2d55;
-    transform: scale(1.1);
+    scale: 1.2;
   }
 }
 
 @keyframes pulse-blue {
   from {
     box-shadow: 0 0 20px #00e5ff;
-    transform: scale(1);
+    scale: 1;
   }
 
   to {
     box-shadow: 0 0 35px #00e5ff;
-    transform: scale(1.1);
+    scale: 1.2;
   }
 }
 
