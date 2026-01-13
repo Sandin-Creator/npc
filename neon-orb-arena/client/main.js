@@ -160,6 +160,9 @@
     const name = nameInput.value.trim();
     if (!name) return setError(joinError, 'Please enter your name.');
 
+    const char = getSelectedChar();
+    if (!char) return setError(joinError, 'Please choose a character.');
+
     const duration = parseInt(durationSelect.value, 10) || 2;
     const res = await window.Net.createRoom(name, duration);
 
@@ -175,6 +178,10 @@
     const code = roomInput.value.trim().toUpperCase();
     if (!name) return setError(joinError, 'Please enter your name.');
     if (!code) return setError(joinError, 'Please enter a room code.');
+
+    const char = getSelectedChar(); // reusing helper
+    if (!char) return setError(joinError, 'Please choose a character.');
+
     const res = await window.Net.joinRoom(code, name);
     if (!res.ok) return setError(joinError, res.error || 'Join failed.');
     history.replaceState({}, '', `/room/${code}`);
@@ -358,8 +365,13 @@
   // Also allow auto-join if name is already filled and url has code (optional)
   show('join');
 
-  // default selection
-  setSelection('trump');
+  // default selection REMOVED - user must choose
+  // setSelection('trump');
+
+  // Verify selection in Create/Join
+  function getSelectedChar() {
+    return window._lastSelection?.char || null;
+  }
 
   // Ask server for the representative images per-character and set them on the cards
   fetch('/img-assign').then(r => r.json()).then(map => {

@@ -75,6 +75,9 @@ function tickRoom(room) {
       if ((p.speedBuffUntil || 0) > Date.now()) {
         speed *= C.SPEED_MULTIPLIER;
       }
+      if ((p.scoreBuffUntil || 0) > Date.now()) {
+        speed *= C.SLOW_MULTIPLIER;
+      }
 
       p.x += dx * speed * dt;
       p.y += dy * speed * dt;
