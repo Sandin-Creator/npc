@@ -27,20 +27,25 @@
 
   // Character selection handling
   function setSelection(char) {
+    if (!char) return;
     window._lastSelection = { char };
     // highlight UI
-    [charCardTrump, charCardPutin, charCardMusk, charCardKim].forEach(b => {
-      if (b) b.classList.remove('selected');
+    document.querySelectorAll('.char-card').forEach(el => {
+      if (el.dataset.char === char) {
+        el.classList.add('selected');
+      } else {
+        el.classList.remove('selected');
+      }
     });
-    if (char === 'trump' && charCardTrump) charCardTrump.classList.add('selected');
-    if (char === 'putin' && charCardPutin) charCardPutin.classList.add('selected');
-    if (char === 'musk' && charCardMusk) charCardMusk.classList.add('selected');
-    if (char === 'kim' && charCardKim) charCardKim.classList.add('selected');
   }
-  if (charCardTrump) charCardTrump.addEventListener('click', () => setSelection('trump'));
-  if (charCardPutin) charCardPutin.addEventListener('click', () => setSelection('putin'));
-  if (charCardMusk) charCardMusk.addEventListener('click', () => setSelection('musk'));
-  if (charCardKim) charCardKim.addEventListener('click', () => setSelection('kim'));
+
+  // Generic listener for all cards
+  document.querySelectorAll('.char-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const char = card.dataset.char;
+      if (char) setSelection(char);
+    });
+  });
 
   // ...
 
