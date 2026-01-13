@@ -14,7 +14,13 @@
   const roomInput = $('roomInput');
   const btnCreate = $('btnCreate');
   const btnJoin = $('btnJoin');
+  const charCardTrump = $('charCardTrump');
+  const charCardPutin = $('charCardPutin');
+  const charCardMusk = $('charCardMusk');
   const charCardKim = $('charCardKim');
+  const imgTrump = $('imgTrump');
+  const imgPutin = $('imgPutin');
+  const imgMusk = $('imgMusk');
   const imgKim = $('imgKim');
 
   // ...
