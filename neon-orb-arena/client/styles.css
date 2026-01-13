@@ -235,23 +235,17 @@ button.danger:hover {
 .player {
   width: 32px;
   height: 32px;
-}
-
-.player-body {
-  width: 100%;
-  height: 100%;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, .22);
   box-shadow: 0 0 22px rgba(124, 92, 255, .25);
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.player-body {
+.player {
   background-size: cover;
   background-position: center center;
 }
 
-.player-body.stunned {
+.player.stunned {
   filter: hue-rotate(200deg) saturate(.6) brightness(.8);
   box-shadow: 0 0 18px rgba(255, 77, 109, .35);
 }
@@ -276,48 +270,41 @@ button.selected {
 }
 
 /* Character cards on join screen */
-/* Character cards on join screen */
 .char-cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-top: 16px;
-}
-
-@media (max-width: 600px) {
-  .char-cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
 }
 
 .char-card {
-  position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.2));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 16px;
-  border-radius: 16px;
+  flex: 1 1 0;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 10px;
+  border-radius: 12px;
   text-align: center;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  overflow: hidden;
 }
 
 .char-card:hover {
-  transform: translateY(-4px);
-  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
 }
 
+.char-card.selected {
+  outline: 3px solid rgba(124, 92, 255, .6);
+}
 
+.char-name {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
 
 .char-img-wrap {
-  width: 100%;
-  aspect-ratio: 1;
-  margin: 0 auto 12px;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 8px;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #000;
 }
 
 .char-img {
@@ -325,70 +312,10 @@ button.selected {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.4s ease;
-}
-
-.char-card:hover .char-img {
-  transform: scale(1.1);
 }
 
 .char-desc {
-  font-size: 11px;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.7);
-  min-height: 48px;
-  background: rgba(0, 0, 0, 0.3);
-  padding: 8px;
-  border-radius: 8px;
-}
-
-.char-desc strong {
-  color: var(--glow-color);
-  font-size: 1.1em;
-  text-transform: uppercase;
-  display: block;
-  margin-bottom: 4px;
-}
-
-/* Selected States & Themes */
-/* Character colors map */
-#charCardTrump {
-  --glow-color: #ffaa00;
-}
-
-#charCardPutin {
-  --glow-color: #ff2d55;
-}
-
-#charCardMusk {
-  --glow-color: #00e5ff;
-}
-
-#charCardKim {
-  --glow-color: #ff00ff;
-}
-
-/* Selected States & Themes */
-.char-card.selected {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 30px var(--glow-color, rgba(255, 255, 255, 0.2));
-  border-color: var(--glow-color, #fff);
-  transform: translateY(-4px) scale(1.02);
-}
-
-.char-card.selected .char-name {
-  color: var(--glow-color);
-}
-
-/* Make names pop always */
-.char-card .char-name {
-  color: var(--glow-color);
-  font-size: 24px;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 12px;
-  text-shadow: 0 0 15px var(--glow-color);
+  min-height: 36px;
 }
 
 .player .name {
@@ -577,7 +504,6 @@ button.selected {
   width: 100%;
   gap: 16px;
 }
-
 /* Super Bubbles */
 .orb.super-red {
   background: radial-gradient(circle at 30% 30%, #fff, #ff2d55 40%, #7a001d 80%);
@@ -594,36 +520,22 @@ button.selected {
 }
 
 @keyframes pulse-red {
-  from {
-    box-shadow: 0 0 20px #ff2d55;
-    scale: 1;
-  }
-
-  to {
-    box-shadow: 0 0 35px #ff2d55;
-    scale: 1.1;
-  }
+  from { box-shadow: 0 0 20px #ff2d55; transform: scale(1); }
+  to { box-shadow: 0 0 35px #ff2d55; transform: scale(1.1); }
 }
 
 @keyframes pulse-blue {
-  from {
-    box-shadow: 0 0 20px #00e5ff;
-    scale: 1;
-  }
-
-  to {
-    box-shadow: 0 0 35px #00e5ff;
-    scale: 1.1;
-  }
+  from { box-shadow: 0 0 20px #00e5ff; transform: scale(1); }
+  to { box-shadow: 0 0 35px #00e5ff; transform: scale(1.1); }
 }
 
 /* Player Buffs */
-.player-body.buff-speed {
+.player.buff-speed {
   box-shadow: 0 0 30px #ff2d55, 0 0 10px #ff2d55 inset !important;
   border: 2px solid #ff2d55;
 }
 
-.player-body.buff-score {
+.player.buff-score {
   box-shadow: 0 0 30px #00e5ff, 0 0 10px #00e5ff inset !important;
   border: 2px solid #00e5ff;
 }
@@ -635,10 +547,10 @@ button.selected {
   transform: translateX(-50%);
   width: 40px;
   height: 6px;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0,0,0,0.5);
   border-radius: 3px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255,255,255,0.3);
 }
 
 .buff-timer-bar {
@@ -647,10 +559,5 @@ button.selected {
   transform-origin: left;
 }
 
-.buff-timer-bar.red {
-  background: #ff2d55;
-}
-
-.buff-timer-bar.blue {
-  background: #00e5ff;
-}
+.buff-timer-bar.red { background: #ff2d55; }
+.buff-timer-bar.blue { background: #00e5ff; }

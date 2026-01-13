@@ -75,9 +75,6 @@ function tickRoom(room) {
       if ((p.speedBuffUntil || 0) > Date.now()) {
         speed *= C.SPEED_MULTIPLIER;
       }
-      if ((p.scoreBuffUntil || 0) > Date.now()) {
-        speed *= C.SLOW_MULTIPLIER;
-      }
 
       p.x += dx * speed * dt;
       p.y += dy * speed * dt;
@@ -91,14 +88,9 @@ function tickRoom(room) {
   // Orbs collision
   const pr = C.PLAYER_RADIUS;
   const or = C.ORB_RADIUS;
-  for (const p of room.players.values()) {
-    // Dynamic pickup radius
-    let radius = pr;
-    if ((p.sizeBuffUntil || 0) > Date.now()) {
-      radius *= C.KIM_SIZE_MULT;
-    }
-    const pickupDist2 = (radius + or) * (radius + or);
+  const pickupDist2 = (pr + or) * (pr + or);
 
+  for (const p of room.players.values()) {
     for (const orb of room.orbs.values()) {
       if (dist2(p.x, p.y, orb.x, orb.y) <= pickupDist2) {
         // pickup
@@ -193,9 +185,6 @@ function tickRoom(room) {
         best.stunnedMs = Math.max(best.stunnedMs || 0, C.MUSK_STUN_MS);
         room.events.push({ kind: 'ability_musk', attackerId: actor.id, targetId: best.id, stunMs: C.MUSK_STUN_MS });
       }
-    } else if (char === 'kim') {
-      actor.sizeBuffUntil = Date.now() + C.KIM_DURATION_MS;
-      room.events.push({ kind: 'ability', type: 'kim', attackerId: actor.id });
     } else {
       // default: fallback to small zap steal behavior
       room.events.push({ kind: 'ability', type: 'zap', attackerId: actor.id, hit: !!best });

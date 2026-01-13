@@ -25,7 +25,7 @@ try {
 } catch (e) {
   AvatarFiles = [];
 }
-const AvatarByChar = { trump: [], putin: [], musk: [], kim: [] };
+const AvatarByChar = { trump: [], putin: [], musk: [] };
 // Prefer files that contain character name in filename; otherwise distribute round-robin
 for (let i = 0; i < AvatarFiles.length; i++) {
   const f = AvatarFiles[i];
@@ -42,12 +42,8 @@ for (let i = 0; i < AvatarFiles.length; i++) {
     AvatarByChar.musk.push(f);
     continue;
   }
-  if (lower.includes('kim') || lower.includes('jong')) {
-    AvatarByChar.kim.push(f);
-    continue;
-  }
   // fallback: round-robin distribution
-  const key = ['trump', 'putin', 'musk', 'kim'][i % 4];
+  const key = ['trump', 'putin', 'musk'][i % 3];
   AvatarByChar[key].push(f);
 }
 
@@ -67,7 +63,6 @@ app.get('/img-assign', (req, res) => {
     trump: pickFirst(AvatarByChar.trump),
     putin: pickFirst(AvatarByChar.putin),
     musk: pickFirst(AvatarByChar.musk),
-    kim: pickFirst(AvatarByChar.kim),
   });
 });
 

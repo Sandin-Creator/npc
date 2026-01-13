@@ -17,11 +17,9 @@
   const charCardTrump = $('charCardTrump');
   const charCardPutin = $('charCardPutin');
   const charCardMusk = $('charCardMusk');
-  const charCardKim = $('charCardKim');
   const imgTrump = $('imgTrump');
   const imgPutin = $('imgPutin');
   const imgMusk = $('imgMusk');
-  const imgKim = $('imgKim');
 
   const lobbyRoomCode = $('lobbyRoomCode');
   const lobbyShare = $('lobbyShare');
@@ -162,9 +160,6 @@
     const name = nameInput.value.trim();
     if (!name) return setError(joinError, 'Please enter your name.');
 
-    const char = getSelectedChar();
-    if (!char) return setError(joinError, 'Please choose a character.');
-
     const duration = parseInt(durationSelect.value, 10) || 2;
     const res = await window.Net.createRoom(name, duration);
 
@@ -180,10 +175,6 @@
     const code = roomInput.value.trim().toUpperCase();
     if (!name) return setError(joinError, 'Please enter your name.');
     if (!code) return setError(joinError, 'Please enter a room code.');
-
-    const char = getSelectedChar(); // reusing helper
-    if (!char) return setError(joinError, 'Please choose a character.');
-
     const res = await window.Net.joinRoom(code, name);
     if (!res.ok) return setError(joinError, res.error || 'Join failed.');
     history.replaceState({}, '', `/room/${code}`);
@@ -355,27 +346,20 @@
   function setSelection(char) {
     window._lastSelection = { char };
     // highlight UI
-    [charCardTrump, charCardPutin, charCardMusk, charCardKim].forEach(b => b.classList.remove('selected'));
+    [charCardTrump, charCardPutin, charCardMusk].forEach(b => b.classList.remove('selected'));
     if (char === 'trump') charCardTrump.classList.add('selected');
     if (char === 'putin') charCardPutin.classList.add('selected');
     if (char === 'musk') charCardMusk.classList.add('selected');
-    if (char === 'kim') charCardKim.classList.add('selected');
   }
   charCardTrump.addEventListener('click', () => setSelection('trump'));
   charCardPutin.addEventListener('click', () => setSelection('putin'));
   charCardMusk.addEventListener('click', () => setSelection('musk'));
-  charCardKim.addEventListener('click', () => setSelection('kim'));
 
   // Also allow auto-join if name is already filled and url has code (optional)
   show('join');
 
-  // default selection REMOVED - user must choose
-  // setSelection('trump');
-
-  // Verify selection in Create/Join
-  function getSelectedChar() {
-    return window._lastSelection?.char || null;
-  }
+  // default selection
+  setSelection('trump');
 
   // Ask server for the representative images per-character and set them on the cards
   fetch('/img-assign').then(r => r.json()).then(map => {
@@ -383,7 +367,6 @@
     if (map.trump && imgTrump) imgTrump.src = `/assets/img/${map.trump}`;
     if (map.putin && imgPutin) imgPutin.src = `/assets/img/${map.putin}`;
     if (map.musk && imgMusk) imgMusk.src = `/assets/img/${map.musk}`;
-    if (map.kim && imgKim) imgKim.src = `/assets/img/${map.kim}`;
   }).catch(() => { });
 
   // Start render loop

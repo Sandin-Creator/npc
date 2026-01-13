@@ -14,7 +14,6 @@ function gameSnapshot(room) {
       stunnedMs: p.stunnedMs || 0,
       speedBuffUntil: p.speedBuffUntil || 0,
       scoreBuffUntil: p.scoreBuffUntil || 0,
-      sizeBuffUntil: p.sizeBuffUntil || 0,
     };
   }
 
