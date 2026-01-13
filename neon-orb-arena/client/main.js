@@ -14,12 +14,36 @@
   const roomInput = $('roomInput');
   const btnCreate = $('btnCreate');
   const btnJoin = $('btnJoin');
-  const charCardTrump = $('charCardTrump');
-  const charCardPutin = $('charCardPutin');
-  const charCardMusk = $('charCardMusk');
-  const imgTrump = $('imgTrump');
-  const imgPutin = $('imgPutin');
-  const imgMusk = $('imgMusk');
+  const charCardKim = $('charCardKim');
+  const imgKim = $('imgKim');
+
+  // ...
+
+  // Character selection handling
+  function setSelection(char) {
+    window._lastSelection = { char };
+    // highlight UI
+    [charCardTrump, charCardPutin, charCardMusk, charCardKim].forEach(b => b.classList.remove('selected'));
+    if (char === 'trump') charCardTrump.classList.add('selected');
+    if (char === 'putin') charCardPutin.classList.add('selected');
+    if (char === 'musk') charCardMusk.classList.add('selected');
+    if (char === 'kim') charCardKim.classList.add('selected');
+  }
+  charCardTrump.addEventListener('click', () => setSelection('trump'));
+  charCardPutin.addEventListener('click', () => setSelection('putin'));
+  charCardMusk.addEventListener('click', () => setSelection('musk'));
+  charCardKim.addEventListener('click', () => setSelection('kim'));
+
+  // ...
+
+  // Ask server for the representative images per-character and set them on the cards
+  fetch('/img-assign').then(r => r.json()).then(map => {
+    if (!map) return;
+    if (map.trump && imgTrump) imgTrump.src = `/assets/img/${map.trump}`;
+    if (map.putin && imgPutin) imgPutin.src = `/assets/img/${map.putin}`;
+    if (map.musk && imgMusk) imgMusk.src = `/assets/img/${map.musk}`;
+    if (map.kim && imgKim) imgKim.src = `/assets/img/${map.kim}`;
+  }).catch(() => { });
 
   const lobbyRoomCode = $('lobbyRoomCode');
   const lobbyShare = $('lobbyShare');
