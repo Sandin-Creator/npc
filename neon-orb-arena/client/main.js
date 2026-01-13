@@ -387,17 +387,7 @@
   if (m) roomInput.value = m[1].toUpperCase();
 
   // Character selection handling
-  function setSelection(char) {
-    window._lastSelection = { char };
-    // highlight UI
-    [charCardTrump, charCardPutin, charCardMusk].forEach(b => b.classList.remove('selected'));
-    if (char === 'trump') charCardTrump.classList.add('selected');
-    if (char === 'putin') charCardPutin.classList.add('selected');
-    if (char === 'musk') charCardMusk.classList.add('selected');
-  }
-  charCardTrump.addEventListener('click', () => setSelection('trump'));
-  charCardPutin.addEventListener('click', () => setSelection('putin'));
-  charCardMusk.addEventListener('click', () => setSelection('musk'));
+  // Legacy selection checks removed (handled by generic listeners above)
 
   // Also allow auto-join if name is already filled and url has code (optional)
   show('join');
