@@ -18,8 +18,12 @@
     if (dom.players.has(id)) return dom.players.get(id);
     const el = document.createElement('div');
     el.className = 'player';
-    el.style.background = colors[dom.players.size % colors.length];
     el.dataset.id = id;
+
+    const body = document.createElement('div');
+    body.className = 'player-body';
+    body.style.background = colors[dom.players.size % colors.length];
+    el.appendChild(body);
 
     const label = document.createElement('div');
     label.className = 'name';
@@ -69,11 +73,16 @@
   function lerp(a, b, t) { return a + (b - a) * t; }
   function dist(a, b, c, d) { const dx = a - c, dy = b - d; return Math.sqrt(dx * dx + dy * dy); }
 
-  function place(el, x, y, w = 0, h = 0) {
+  function place(el, x, y, w = 0, h = 0, scale = 1) {
     // player and orb are centered; server coords are center
     const xx = x - w / 2;
     const yy = y - h / 2;
     el.style.transform = `translate3d(${xx}px, ${yy}px, 0)`;
+
+    const body = el.querySelector('.player-body');
+    if (body) {
+      body.style.transform = `scale(${scale})`;
+    }
   }
 
   function spawnFx(x, y) {
@@ -115,21 +124,23 @@
       const y = lerp(pa.y, pb.y, alpha);
 
       const el = ensurePlayer(id, pb.name);
-      const label = el.firstChild;
+      const body = el.querySelector('.player-body');
+
+      const label = el.querySelector('.name');
       if (label && label.textContent !== pb.name) label.textContent = pb.name;
       // Set avatar image if available
       if (pb.avatar) {
-        el.style.background = '';
-        el.style.backgroundImage = `url(/assets/img/${pb.avatar})`;
+        body.style.background = '';
+        body.style.backgroundImage = `url(/assets/img/${pb.avatar})`;
       } else if (window.AvatarImages && window.AvatarImages.length) {
         // deterministically pick image from id
         const idx = Math.abs(Array.from(id).reduce((s, ch) => s + ch.charCodeAt(0), 0)) % window.AvatarImages.length;
-        el.style.background = '';
-        el.style.backgroundImage = `url(/assets/img/${window.AvatarImages[idx]})`;
+        body.style.background = '';
+        body.style.backgroundImage = `url(/assets/img/${window.AvatarImages[idx]})`;
       }
 
       // stunned visual
-      if (pb.stunnedMs && pb.stunnedMs > 0) el.classList.add('stunned'); else el.classList.remove('stunned');
+      if (pb.stunnedMs && pb.stunnedMs > 0) body.classList.add('stunned'); else body.classList.remove('stunned');
 
       // ability cooldown badge
       const badge = el.querySelector('.ability-badge');
@@ -143,16 +154,16 @@
       const scoreUntil = pb.scoreBuffUntil || 0;
       const serverTime = B.tServer; // approx
 
-      el.classList.remove('buff-speed', 'buff-score');
+      body.classList.remove('buff-speed', 'buff-score');
       let activeBuff = null;
       let remaining = 0;
 
       if (speedUntil > serverTime) {
-        el.classList.add('buff-speed');
+        body.classList.add('buff-speed');
         activeBuff = 'red';
         remaining = speedUntil - serverTime;
       } else if (scoreUntil > serverTime) {
-        el.classList.add('buff-score');
+        body.classList.add('buff-score');
         activeBuff = 'blue';
         remaining = scoreUntil - serverTime;
       }
@@ -176,7 +187,14 @@
         timer.remove();
       }
 
-      place(el, x, y, 32, 32);
+      // Size Buff logic
+      const sizeUntil = pb.sizeBuffUntil || 0;
+      let scale = 1;
+      if (sizeUntil > serverTime) {
+        scale = 4.0; // Matches KIM_SIZE_MULT
+      }
+
+      place(el, x, y, 32, 32, scale);
     }
 
     // orbs (snap big teleports)

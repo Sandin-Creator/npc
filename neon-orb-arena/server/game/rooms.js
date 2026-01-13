@@ -59,8 +59,12 @@ function createRoom(rooms) {
   for (let i = 0; i < C.ORB_COUNT; i++) {
     const { x, y } = randomPos(rng, 60);
     const id = String(room.nextOrbId++);
-    // Initial orbs are normal
-    room.orbs.set(id, { id, x, y, type: C.ORB_TYPES.NORMAL });
+    // Initial orbs with Super Spawn Chance
+    let type = C.ORB_TYPES.NORMAL;
+    if (rng() < C.SUPER_SPAWN_CHANCE) {
+      type = (rng() < 0.5) ? C.ORB_TYPES.SPEED : C.ORB_TYPES.SCORE;
+    }
+    room.orbs.set(id, { id, x, y, type });
   }
 
   rooms.set(code, room);
