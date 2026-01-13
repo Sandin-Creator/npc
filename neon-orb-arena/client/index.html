@@ -85,8 +85,14 @@
         <div class="row space">
           <div>
             <h2>Lobby</h2>
-            <p class="muted small">Room: <span id="lobbyRoomCode" class="pill"></span></p>
-            <p class="muted small">Share: <span id="lobbyShare" class="pill"></span></p>
+            <div class="row" style="margin:8px 0;">
+              <p class="muted small" style="margin:0;">Room: <span id="lobbyRoomCode" class="pill"></span></p>
+              <button id="btnCopyRoom" class="copy-btn" title="Copy Room Code">Copy</button>
+            </div>
+            <div class="row" style="margin:8px 0;">
+              <p class="muted small" style="margin:0;">Share: <span id="lobbyShare" class="pill"></span></p>
+              <button id="btnCopyShare" class="copy-btn" title="Copy Link">Copy</button>
+            </div>
           </div>
           <button id="btnLeaveLobby" class="secondary">Leave</button>
         </div>

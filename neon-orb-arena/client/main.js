@@ -67,6 +67,9 @@
   const countdownEl = $('countdown');
   const lobbyHint = $('lobbyHint');
   const btnLeaveLobby = $('btnLeaveLobby');
+  const btnCopyRoom = $('btnCopyRoom');
+  const btnCopyShare = $('btnCopyShare');
+
 
   const hudRoom = $('hudRoom');
   const hudTimer = $('hudTimer');
@@ -233,6 +236,31 @@
   btnLeaveLobby.addEventListener('click', () => {
     leaveToJoin();
   });
+
+  // Copy Buttons
+  function copyText(btn, text) {
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = original, 1500);
+    }).catch(err => {
+      console.error('Copy failed', err);
+      btn.textContent = 'Error';
+    });
+  }
+
+  if (btnCopyRoom) {
+    btnCopyRoom.addEventListener('click', () => {
+      copyText(btnCopyRoom, lobbyRoomCode.textContent);
+    });
+  }
+
+  if (btnCopyShare) {
+    btnCopyShare.addEventListener('click', () => {
+      copyText(btnCopyShare, lobbyShare.textContent);
+    });
+  }
 
   btnMenu.addEventListener('click', () => toggleMenu());
   // btnCloseMenu removed so no listener needed

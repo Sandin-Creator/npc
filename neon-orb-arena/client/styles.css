@@ -141,6 +141,28 @@ button.danger:hover {
   background: rgba(255, 255, 255, .06);
 }
 
+.copy-btn {
+  padding: 4px 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.copy-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.copy-btn:active {
+  transform: translateY(1px);
+}
+
 .error {
   color: #ffb4c1;
   background: rgba(255, 77, 109, .12);
