@@ -176,7 +176,11 @@
         timer.remove();
       }
 
+      // Visual Scale (Kim Ability)
       place(el, x, y, 32, 32);
+      if ((pb.sizeBuffUntil || 0) > serverTime) {
+        el.style.transform += ' scale(4)';
+      }
     }
 
     // orbs (snap big teleports)

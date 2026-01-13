@@ -35,10 +35,10 @@
     if (char === 'musk') charCardMusk.classList.add('selected');
     if (char === 'kim') charCardKim.classList.add('selected');
   }
-  charCardTrump.addEventListener('click', () => setSelection('trump'));
-  charCardPutin.addEventListener('click', () => setSelection('putin'));
-  charCardMusk.addEventListener('click', () => setSelection('musk'));
-  charCardKim.addEventListener('click', () => setSelection('kim'));
+  if (charCardTrump) charCardTrump.addEventListener('click', () => setSelection('trump'));
+  if (charCardPutin) charCardPutin.addEventListener('click', () => setSelection('putin'));
+  if (charCardMusk) charCardMusk.addEventListener('click', () => setSelection('musk'));
+  if (charCardKim) charCardKim.addEventListener('click', () => setSelection('kim'));
 
   // ...
 

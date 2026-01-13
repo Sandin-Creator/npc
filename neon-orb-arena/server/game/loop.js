@@ -88,12 +88,14 @@ function tickRoom(room) {
     p.y = clamp(p.y, r, C.ARENA_H - r);
   }
 
-  // Orbs collision
-  const pr = C.PLAYER_RADIUS;
-  const or = C.ORB_RADIUS;
-  const pickupDist2 = (pr + or) * (pr + or);
-
   for (const p of room.players.values()) {
+    // Dynamic pickup radius
+    let r = C.PLAYER_RADIUS;
+    if ((p.sizeBuffUntil || 0) > Date.now()) {
+      r *= C.KIM_SIZE_MULT;
+    }
+    const pickupDist2 = (r + C.ORB_RADIUS) * (r + C.ORB_RADIUS);
+
     for (const orb of room.orbs.values()) {
       if (dist2(p.x, p.y, orb.x, orb.y) <= pickupDist2) {
         // pickup
@@ -182,6 +184,9 @@ function tickRoom(room) {
         }
       }
       room.events.push({ kind: 'ability_putin', attackerId: actor.id, removed });
+    } else if (char === 'kim') {
+      room.events.push({ kind: 'ability', type: 'kim', attackerId: actor.id });
+      actor.sizeBuffUntil = Date.now() + C.KIM_DURATION_MS;
     } else if (char === 'musk') {
       room.events.push({ kind: 'ability', type: 'musk', attackerId: actor.id, hit: !!best });
       if (best) {
