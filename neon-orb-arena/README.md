@@ -18,6 +18,7 @@ npm start
 Open:
 - http://localhost:3000 (create a room)
 - Or share/join: http://localhost:3000/room/ABCD
+ - Try live: https://the-game.up.railway.app
 
 ## Controls
 - Move: Arrow keys
