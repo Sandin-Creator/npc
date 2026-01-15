@@ -74,6 +74,55 @@
           <button id="btnJoin" class="secondary">Join room</button>
         </div>
 
+        <!-- Single Player Config -->
+        <div style="margin-top: 20px; border-top: 1px solid #333; padding-top: 10px;">
+          <label style="display:flex; align-items:center; cursor: pointer;">
+            <input type="checkbox" id="chkSinglePlayer" style="width:auto; margin-right:8px;">
+            <strong>Single Player Mode (Offline)</strong>
+          </label>
+
+          <div id="singlePlayerConfig" class="hidden" style="margin-left: 24px; margin-top: 8px;">
+            <div style="margin-bottom: 8px;">
+              <label style="margin-right: 12px;">
+                <input type="radio" name="spConfigMode" value="simple" checked> Simple
+              </label>
+              <label>
+                <input type="radio" name="spConfigMode" value="custom"> Custom
+              </label>
+            </div>
+
+            <!-- Simple Mode -->
+            <div id="spSimpleMode">
+              <label>
+                Bots:
+                <select id="botCount" style="width: auto; padding: 4px;">
+                  <option value="1">1 Bot</option>
+                  <option value="2">2 Bots</option>
+                  <option value="3" selected>3 Bots</option>
+                </select>
+              </label>
+              <div style="margin-top: 8px;">
+                <label style="display:inline-flex; align-items:center; margin-right:12px;">
+                  <input type="radio" name="difficulty" value="easy" style="width:auto; margin-right:4px;"> Easy
+                </label>
+                <label style="display:inline-flex; align-items:center; margin-right:12px;">
+                  <input type="radio" name="difficulty" value="medium" checked style="width:auto; margin-right:4px;">
+                  Medium
+                </label>
+                <label style="display:inline-flex; align-items:center;">
+                  <input type="radio" name="difficulty" value="hard" style="width:auto; margin-right:4px;"> Hard
+                </label>
+              </div>
+            </div>
+
+            <!-- Custom Mode -->
+            <div id="spCustomMode" class="hidden" style="margin-top:8px; border-top:1px dotted #444; padding-top:4px;">
+               <div id="botRows"></div>
+               <p class="muted small" style="margin-top:4px;">Configure up to 3 bots.</p>
+            </div>
+          </div>
+        </div>
+
         <p id="joinError" class="error hidden"></p>
         <p class="muted small">Tip: share a link like <code>/room/ABCD</code> to invite friends.</p>
       </div>
@@ -93,6 +142,8 @@
               <p class="muted small" style="margin:0;">Share: <span id="lobbyShare" class="pill"></span></p>
               <button id="btnCopyShare" class="copy-btn" title="Copy Link">Copy</button>
             </div>
+            <!-- SP Indicator -->
+            <div id="lobbySinglePlayerTag" class="pill hidden" style="background:#444;">SINGLE PLAYER</div>
           </div>
           <button id="btnLeaveLobby" class="secondary">Leave</button>
         </div>

@@ -77,13 +77,20 @@
     return socket;
   }
 
-  function createRoom(name, duration) {
+  function createRoom(name, duration, singlePlayer, botConfig) {
     const socket = connect();
     return new Promise((resolve) => {
       // allow caller to pass char/avatar by attaching to duration as an object?
       // To keep API small, accept duration as number and optional extra args via window._lastSelection
       const sel = window._lastSelection || {};
-      socket.emit('room:create', { name, duration, char: sel.char || null, avatar: sel.avatar || null }, (res) => resolve(res));
+      socket.emit('room:create', {
+        name,
+        duration,
+        singlePlayer,
+        botConfig,
+        char: sel.char || null,
+        avatar: sel.avatar || null
+      }, (res) => resolve(res));
     });
   }
 

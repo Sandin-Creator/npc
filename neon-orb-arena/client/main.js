@@ -193,6 +193,55 @@
     location.href = '/';
   }
 
+  const chkSinglePlayer = $('chkSinglePlayer');
+  const singlePlayerConfig = $('singlePlayerConfig');
+  const botCountSelect = $('botCount');
+
+  if (chkSinglePlayer) {
+    chkSinglePlayer.addEventListener('change', () => {
+      singlePlayerConfig.classList.toggle('hidden', !chkSinglePlayer.checked);
+    });
+  }
+
+  const spSimpleMode = $('spSimpleMode');
+  const spCustomMode = $('spCustomMode');
+  const botRows = $('botRows');
+
+  function renderBotRows() {
+    if (!botRows) return;
+    botRows.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const div = document.createElement('div');
+      div.className = 'row';
+      div.style.marginBottom = '6px';
+      div.innerHTML = `
+          <span style="width:50px; display:inline-block;">Bot ${i + 1}</span>
+          <select class="bot-char" style="width:80px; margin-right:4px;">
+            <option value="random">Rand</option>
+            <option value="trump">Trump</option>
+            <option value="putin">Putin</option>
+            <option value="musk">Musk</option>
+            <option value="kim">Kim</option>
+          </select>
+          <select class="bot-diff" style="width:80px;">
+             <option value="easy">Easy</option>
+             <option value="medium" selected>Med</option>
+             <option value="hard">Hard</option>
+          </select>
+        `;
+      botRows.appendChild(div);
+    }
+  }
+  renderBotRows();
+
+  document.querySelectorAll('input[name="spConfigMode"]').forEach(el => {
+    el.addEventListener('change', () => {
+      const isCustom = (el.value === 'custom');
+      if (spSimpleMode) spSimpleMode.classList.toggle('hidden', isCustom);
+      if (spCustomMode) spCustomMode.classList.toggle('hidden', !isCustom);
+    });
+  });
+
   // Buttons
   btnCreate.addEventListener('click', async () => {
     window.AudioFX?.unlock?.();
@@ -204,7 +253,34 @@
     if (!char) return setError(joinError, 'Please choose a character.');
 
     const duration = parseInt(durationSelect.value, 10) || 2;
-    const res = await window.Net.createRoom(name, duration);
+
+    // Single Player Config
+    const isSinglePlayer = chkSinglePlayer && chkSinglePlayer.checked;
+    let botConfig = null;
+
+    if (isSinglePlayer) {
+      const mode = document.querySelector('input[name="spConfigMode"]:checked')?.value || 'simple';
+
+      if (mode === 'simple') {
+        const count = botCountSelect ? botCountSelect.value : 1;
+        const diffEl = document.querySelector('input[name="difficulty"]:checked');
+        const difficulty = diffEl ? diffEl.value : 'medium';
+        botConfig = { mode: 'simple', count, difficulty };
+      } else {
+        const bots = [];
+        if (botRows) {
+          const rows = botRows.children;
+          for (let i = 0; i < rows.length; i++) {
+            const char = rows[i].querySelector('.bot-char').value;
+            const diff = rows[i].querySelector('.bot-diff').value;
+            bots.push({ name: `Bot ${i + 1}`, char, difficulty: diff });
+          }
+        }
+        botConfig = { mode: 'custom', bots };
+      }
+    }
+
+    const res = await window.Net.createRoom(name, duration, isSinglePlayer, botConfig);
 
     if (!res.ok) return setError(joinError, res.error || 'Create failed.');
     history.replaceState({}, '', `/room/${res.roomCode}`);

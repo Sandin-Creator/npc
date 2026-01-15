@@ -89,6 +89,11 @@ function tickRoom(room) {
   }
 
   for (const p of room.players.values()) {
+    // Bot Logic
+    if (p.isBot && p.botLogic) {
+      p.botLogic.tick(room);
+    }
+
     // Dynamic pickup radius
     let r = C.PLAYER_RADIUS;
     if ((p.sizeBuffUntil || 0) > Date.now()) {

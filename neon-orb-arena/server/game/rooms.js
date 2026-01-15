@@ -67,7 +67,9 @@ function createRoom(rooms) {
   return room;
 }
 
-function addPlayer(room, socketId, name, char = null, avatar = null) {
+const { Bot } = require('./bot');
+
+function addPlayer(room, socketId, name, char = null, avatar = null, isBot = false, botDifficulty = 'medium') {
   const MAX_PLAYERS = 4;
   if (room.players.size >= MAX_PLAYERS) {
     return { ok: false, reason: 'Room is full (max 4 players).' };
@@ -97,16 +99,22 @@ function addPlayer(room, socketId, name, char = null, avatar = null) {
     abilityCdMs: 0,
     char: char || null,
     avatar: avatar || null,
-    char: char || null,
-    avatar: avatar || null,
     stunnedMs: 0,
     speedBuffUntil: 0,
     scoreBuffUntil: 0,
+
+    // Bot specific
+    isBot: !!isBot,
+    botLogic: null,
   };
+
+  if (isBot) {
+    player.botLogic = new Bot(player, botDifficulty);
+  }
 
   room.players.set(socketId, player);
 
-  if (!room.hostId) room.hostId = socketId;
+  if (!room.hostId && !isBot) room.hostId = socketId;
 
   return { ok: true, player };
 }
@@ -117,8 +125,15 @@ function removePlayer(room, socketId) {
 
   // Reassign host if needed
   if (room.hostId === socketId) {
-    const first = room.players.keys().next().value || null;
-    room.hostId = first;
+    // Try to find a human first
+    let nextHost = null;
+    for (const p of room.players.values()) {
+      if (!p.isBot) {
+        nextHost = p.id;
+        break;
+      }
+    }
+    room.hostId = nextHost || null;
   }
 }
 
@@ -128,7 +143,13 @@ function roomPublicState(room) {
     hostId: room.hostId,
     phase: room.phase,
     duration: room.initialDurationMins || 2,
-    players: Array.from(room.players.values()).map(p => ({ id: p.id, name: p.name, score: p.score })),
+    singlePlayer: !!room.singlePlayer,
+    players: Array.from(room.players.values()).map(p => ({
+      id: p.id,
+      name: p.name,
+      score: p.score,
+      isBot: p.isBot
+    })),
   };
 }
 

@@ -118,7 +118,7 @@ function cleanupRoomIfEmpty(room) {
 }
 
 io.on('connection', (socket) => {
-  socket.on('room:create', ({ name, duration, char, avatar }, cb) => {
+  socket.on('room:create', ({ name, duration, char, avatar, singlePlayer, botConfig }, cb) => {
     try {
       const room = createRoom(rooms);
 
@@ -127,11 +127,48 @@ io.on('connection', (socket) => {
       room.initialDurationMins = mins;
       room.timeLeftMs = mins * 60 * 1000;
 
+      // Single Player configuration
+      if (singlePlayer) {
+        room.singlePlayer = true;
+      }
+
       // compute avatar server-side based on chosen character
       const chosenChar = String(char || '').toLowerCase() || null;
       const avatarFile = chosenChar ? chooseAvatarFor(chosenChar, socket.id || String(name || '')) : null;
       const res = addPlayer(room, socket.id, String(name || ''), chosenChar, avatarFile);
       if (!res.ok) return cb?.({ ok: false, error: res.reason });
+
+      // Add Bots if Single Player
+      if (singlePlayer && botConfig) {
+        let botsToSpawn = [];
+
+        if (botConfig.mode === 'custom' && Array.isArray(botConfig.bots)) {
+          botsToSpawn = botConfig.bots.map(b => ({
+            name: b.name || 'Bot',
+            char: b.char || 'random',
+            difficulty: b.difficulty || 'medium'
+          }));
+        } else {
+          // Simple/Legacy mode
+          const count = Math.min(3, Math.max(1, parseInt(botConfig.count || 1, 10)));
+          const difficulty = botConfig.difficulty || 'medium';
+          for (let i = 0; i < count; i++) {
+            botsToSpawn.push({ name: `Bot ${i + 1}`, char: 'random', difficulty });
+          }
+        }
+
+        const chars = ['trump', 'putin', 'musk', 'kim'];
+
+        botsToSpawn.forEach((b, i) => {
+          let botChar = b.char;
+          if (!botChar || botChar === 'random') {
+            botChar = chars[Math.floor(Math.random() * chars.length)];
+          }
+          // Unique seed for avatar
+          const botAvatar = chooseAvatarFor(botChar, b.name + Date.now() + i);
+          addPlayer(room, `bot-${room.code}-${i}`, b.name, botChar, botAvatar, true, b.difficulty);
+        });
+      }
 
       socket.join(room.code);
       socketToRoom.set(socket.id, room.code);
@@ -139,6 +176,7 @@ io.on('connection', (socket) => {
       emitRoomState(room);
       cb?.({ ok: true, roomCode: room.code, hostId: room.hostId });
     } catch (e) {
+      console.error(e); // debug
       cb?.({ ok: false, error: 'Failed to create room.' });
     }
   });
@@ -148,6 +186,7 @@ io.on('connection', (socket) => {
       const code = String(roomCode || '').toUpperCase().trim();
       const room = ensureRoom(code);
       if (!room) return cb?.({ ok: false, error: 'Room not found.' });
+      if (room.singlePlayer) return cb?.({ ok: false, error: 'Cannot join Single Player room.' });
       if (room.phase !== 'lobby') return cb?.({ ok: false, error: 'Game already started.' });
 
       const chosenChar = String(char || '').toLowerCase() || null;
